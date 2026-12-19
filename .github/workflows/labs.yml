@@ -1,0 +1,31 @@
+name: labs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements.txt
+      - run: pytest
+      - name: Every lab runs end to end
+        run: |
+          python labs/classification/classification.py
+          python labs/tokens/tokenizer.py
+          python labs/next-word/next_word.py
+          python labs/fit-a-line/fit_line.py
+          python labs/embeddings/embeddings.py
+          python labs/structured-outputs/structured.py
+          python labs/prompt-travels/travel.py
+      - name: Compare data with the lessons
+        run: python tools/check_site_data.py
